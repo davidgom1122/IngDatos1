@@ -887,6 +887,8 @@ Se revisaron los archivos versionados y todo el historial de Git en busca de con
 
 [9] MongoDB, "MongoDB Extended JSON (v2)," MongoDB Docs. [En línea]. Disponible: https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/. Consultado: 28-nov-2026.
 
+Documentación oficial de Microsoft Azure Data Factory. Mapeo de flujos de datos, transformación de búsqueda, receptor de caché y conectores para PostgreSQL y MongoDB Atlas. Microsoft aprende. • Repositorio oficial del proyecto (Equipo Ingeniería de Datos I): https://github.com/davidgom1122/IngDatos1 (fuentes en fuentes/, definiciones JSON de ADF en pipelines/, archivo final en out/salida.csv y pruebas en notebooks/validar_salida_ames.ipynb).
+
 ### Anexos
 
 | Anexo | Contenido | Ubicación |

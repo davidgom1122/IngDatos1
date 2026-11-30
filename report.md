@@ -5,7 +5,7 @@
 - **Curso:** Ingeniería de Datos I (Unidad 4)
 - **Proyecto:** Integración ETL del conjunto de datos Ames Housing en Azure Data Factory (`salida.csv`)
 - **Integrantes del equipo:** Jose Moncayo, Jorge Baena, Alex Salazar, Angel Nodarse, David Gomez
-- **Fecha de entrega:** `[Completar]`
+- **Fecha de entrega:** `28-11-2026`
 - **Repositorio:** https://github.com/davidgom1122/IngDatos1
 
 ---
@@ -146,8 +146,6 @@ Se verificó mediante `LEFT JOIN` que las cuatro llaves foráneas hacia `typequa
 
 *Figura 7. Verificación de registros sin correspondencia entre `amesdbtemp` y los catálogos `typequality`, `mszoning` y `mssubclass` (28/11/2026).*
 
-> **Pendiente en exploración relacional:** adjuntar captura del resultado de `information_schema.columns` si se requiere mostrar la tabla de tipos en el anexo.
-
 ### 3.3 MongoDB Atlas
 
 Las colecciones se leen de la base `test` del clúster de MongoDB Atlas configurado en `ls_mongo_atlas` (§6.1). Los archivos de [`sources/mongoCollections/`](sources/mongoCollections/) (`test.garage.json`, `test.bsmt.json`, `test.pool.json` y `test.misc.json`) son la exportación de esas colecciones en MongoDB Extended JSON [9]. La copia de ADF leyó de Atlas el mismo número de documentos que contiene cada archivo (Figura 19), así que el perfilado se hizo sobre los JSON, sin credenciales.
@@ -202,7 +200,7 @@ for c in ["garage", "pool", "bsmt", "misc"]:
 # misc 106 106 0 {}
 ```
 
-La cobertura frente al CSV se reproduce con `notebooks/verificacion_complementaria.py` (§7.3). El notebook de validación repite el control de `PID` duplicados o ausentes en cada colección antes de comparar; las pruebas `Cardinalidad de garage`, `pool`, `bsmt` y `misc` resultaron aprobadas.
+El notebook de validación repite el control de `PID` duplicados o ausentes en cada colección antes de comparar; las pruebas `Cardinalidad de garage`, `pool`, `bsmt` y `misc` resultaron aprobadas.
 
 **Consecuencias para el diseño.**
 
@@ -413,7 +411,7 @@ central_air   = iif({Central Air}, 'Y', 'N')
 | `mszoning` | 8 | `id` (1–8) | `code`: `A (agr)`, `C (all)`, `FV`, `I (all)`, `RH`, `RL`, `RP`, `RM` |
 | `mssubclass` | 16 | `code` (20–190) | No se usa como lookup: `MS SubClass` se conserva numérico |
 
-La integridad referencial ya se había verificado en Neon (Figura 7): **0** registros de `amesdbtemp` sin correspondencia en `typequality`, `mszoning` o `mssubclass`. La validación por `PID` sobre `out/salida.csv` confirma **0 discrepancias** en los cuatro campos de calidad y en `MS_zoning` (2.930 filas). El notebook reporta `Códigos de calidad derivados de TypeQuality` con **0 diferencias**.
+La integridad referencial ya se había verificado en Neon (Figura 7): **0** registros de `amesdbtemp` sin correspondencia en `typequality`, `mszoning` o `mssubclass`. La validación por `PID` sobre `out/salida.csv` confirma **0 discrepancias** en los cuatro campos de calidad (2.930 filas). El notebook reporta `Códigos de calidad derivados de TypeQuality` con **0 diferencias**.
 
 | Campo | Distribución observada en `salida.csv` |
 |---|---|
@@ -568,14 +566,14 @@ El diccionario completo de los 81 campos, con su origen, está en [`out/out.md`]
 | `mo_sold`, `yr_sold` | `saleproperty`: `Sale Date` | `month()` y `year()` | `drvSale` | Sin nulos en la fuente | §5.3; `Mes y año derivados de Sale Date` |
 | `year_remod_add` | CSV: `Year Remod/Add`, `Year Built` | Vacío → `Year Built` | `drvAmesCsv` | 1.569 sustituciones | §5.4; `Year Remod Add contra la fuente` |
 | `exter_qual`, `exter_cond`, `heating_QC`, `kitchen_qual` | `amesdbtemp` (id) → `typequality.code` | Búsqueda en catálogo | `cacheTypeQuality` en `drvAmesDb` | 0 códigos sin correspondencia | §5.5; `Códigos de calidad derivados de TypeQuality` |
-| `MS_zoning` | `amesdbtemp.MS Zoning` (id) → `mszoning.code` | Búsqueda en catálogo | `cacheMsZoning` en `drvAmesDb` | 0 códigos sin correspondencia | §5.5; `verificacion_complementaria.py` |
-| `central_air` | `amesdbtemp.Central Air` (`boolean`) | `true`/`false` → `Y`/`N` | `drvAmesDb` | Sin nulos en la fuente | §5.5; `verificacion_complementaria.py` |
-| `sale_type`, `sale_condition` | `saleproperty` | `trim()` | `drvSale` | Sin nulos en la fuente | §5.3; `Espacios alrededor de valores`; `verificacion_complementaria.py` |
-| `lot_frontage` | CSV: `Lot Frontage` | Vacío → `0` | `drvAmesCsv` | 490 ceros | `verificacion_complementaria.py` |
-| `mas_vnr_type`, `electrical`, `mas_vnr_area` | `amesdbtemp` | `NULL` → `NA` (texto) o `0` (numérico) | `drvAmesDb` | 23, 1 y 23 sustituciones | `verificacion_complementaria.py` |
+| `MS_zoning` | `amesdbtemp.MS Zoning` (id) → `mszoning.code` | Búsqueda en catálogo | `cacheMsZoning` en `drvAmesDb` | 0 códigos sin correspondencia | §5.5; Figuras 7 y 15 |
+| `central_air` | `amesdbtemp.Central Air` (`boolean`) | `true`/`false` → `Y`/`N` | `drvAmesDb` | Sin nulos en la fuente | §5.5; distribución igual a la de Neon (Figura 5) |
+| `sale_type`, `sale_condition` | `saleproperty` | `trim()` | `drvSale` | Sin nulos en la fuente | §5.3; `Espacios alrededor de valores` |
+| `lot_frontage` | CSV: `Lot Frontage` | Vacío → `0` | `drvAmesCsv` | 490 ceros | Figura 14; `Marcadores de faltantes` |
+| `mas_vnr_type`, `electrical`, `mas_vnr_area` | `amesdbtemp` | `NULL` → `NA` (texto) o `0` (numérico) | `drvAmesDb` | 23, 1 y 23 sustituciones | `Marcadores de faltantes`; `Compatibilidad de tipos y marcadores` |
 | `neighborhood`, `condition_1`, `condition_2`, `lot_shape` | CSV | Nombre completo → código | `case()` en `drvAmesCsv` | — | §5.7; `Opcional: …` |
 | 22 campos de MongoDB | `garage`, `bsmt`, `pool`, `misc` | Documento o campo ausente → `NA` o `0` | `drvNulosMongo` | 6.779 `NA` y los ceros de §5.6 | §5.6; `Valores de … por PID` |
-| 35 campos de copia directa | CSV, `amesdbtemp`, `saleproperty` | Solo cambio de nombre a `snake_case` | `select` | Los `NA` textuales de la fuente se conservan | `verificacion_complementaria.py`: 0 diferencias |
+| 35 campos de copia directa | CSV, `amesdbtemp`, `saleproperty` | Solo cambio de nombre a `snake_case` | `select` | Los `NA` textuales de la fuente se conservan | `selSalida`; pruebas de esquema, faltantes y espacios del notebook |
 
 ---
 
@@ -690,15 +688,14 @@ Errores encontrados durante la construcción del pipeline, en el orden síntoma 
 
 ### 7.1 Estrategia
 
-La salida se validó en tres niveles, de lo general a lo particular:
+La salida se validó en dos niveles, de lo general a lo particular:
 
 1. **Monitoreo de ADF.** Confirma que el pipeline terminó y cuántas filas calculó cada transformación (Figuras 12, 22 y 23).
 2. **Notebook de autovalidación** ([`notebooks/validar_salida_ames.ipynb`](notebooks/validar_salida_ames.ipynb)). Ejecuta 28 pruebas sobre `out/salida.csv` con `NAMING_STYLE = "snake_case"` y la comparación con fuentes activada (`RUN_SOURCE_CHECKS`). Cubre esquema, `PID`, marcadores de faltantes, transformaciones obligatorias y opcionales, calidades y los 22 campos de MongoDB, siempre por fila o por `PID`.
-3. **Verificación complementaria** ([`notebooks/verificacion_complementaria.py`](notebooks/verificacion_complementaria.py)). Cubre lo que el notebook no revisa. Reproduce las siete uniones con las fuentes locales para contar filas antes y después de cada una, y compara por `PID` los 43 campos de copia directa o con regla simple.
 
-El notebook cubre 38 campos (incluidos `PID` y `gr_liv_area`, este último contra sus tres sumandos) y el script los 43 restantes, entre ellos esos tres sumandos, así que los 81 campos quedan contrastados con las fuentes. Ninguna prueba usa totales ni promedios, de modo que un error en una fila no puede compensarse con otro.
+El notebook compara con las fuentes, por `PID`, 38 campos: `PID`, `gr_liv_area` (contra sus tres sumandos), `year_remod_add`, las sumas de `floordetail`, mes y año de venta, las cuatro calidades, las cuatro opcionales y los 22 de MongoDB. Los 43 restantes son copias directas o reglas simples (cambio de nombre, `trim()`, `NULL` → `NA`/`0`, booleano → `Y`/`N`); en ellos el notebook verifica esquema, marcadores de faltantes y espacios, y su implementación se respalda con las expresiones de ADF (§5, §6.3). Ninguna prueba usa totales ni promedios, de modo que un error en una fila no puede compensarse con otro.
 
-**Entorno y ejecución.** Python 3.12 con pandas 3.1 y Jupyter (nbconvert 7.17) en un entorno virtual local. No se necesitan credenciales: todas las comparaciones usan los archivos de `sources/`. El 28/11/2026 el notebook se ejecutó completo con `jupyter nbconvert --to notebook --execute --inplace` y quedó guardado con sus salidas. El repositorio tiene una sola versión de `out/salida.csv` (commit `7f82d05`, ejecución `4464789c-…`). El resumen de [`ss_adf/README.md`](ss_adf/README.md) corresponde a una ejecución anterior del notebook sobre ese mismo archivo, con el mismo resultado: 28 pruebas aprobadas y 0 errores. Si el pipeline vuelve a generar la salida, el notebook y el script deben ejecutarse de nuevo antes de reemplazar el archivo.
+**Entorno y ejecución.** Python 3.12 con pandas 3.1 y Jupyter (nbconvert 7.17) en un entorno virtual local. No se necesitan credenciales: todas las comparaciones usan los archivos de `sources/`. El 28/11/2026 el notebook se ejecutó completo con `jupyter nbconvert --to notebook --execute --inplace` y quedó guardado con sus salidas. El repositorio tiene una sola versión de `out/salida.csv` (commit `7f82d05`, ejecución `4464789c-…`). El resumen de [`ss_adf/README.md`](ss_adf/README.md) corresponde a una ejecución anterior del notebook sobre ese mismo archivo, con el mismo resultado: 28 pruebas aprobadas y 0 errores. Si el pipeline vuelve a generar la salida, el notebook debe ejecutarse de nuevo antes de reemplazar el archivo.
 
 ### 7.2 Resultados
 
@@ -718,33 +715,13 @@ El notebook cubre 38 campos (incluidos `PID` y `gr_liv_area`, este último contr
 | Variables de calidad | `Códigos de calidad derivados de TypeQuality` | 0 diferencias en los cuatro campos | Aprobado | Notebook; §5.5 |
 | MongoDB: cardinalidad | `Cardinalidad de garage`, `pool`, `bsmt`, `misc` | 2.773, 13, 2.851 y 106 documentos; 0 `PID` duplicados o ausentes | Aprobado | Notebook; §3.3 |
 | MongoDB: valores | `Valores de … por PID` | 0 diferencias en 22 campos (64.460 celdas), incluidos los `NA` y `0` por documento o campo ausente | Aprobado | Notebook; §5.6 |
-| Filas por unión | `verificacion_complementaria.py`, parte 1 | 2.930 filas antes y después de cada una de las 7 uniones; sin agregar `floordetail` serían 4.182 | Aprobado | §7.3 |
-| Campos de copia directa | `verificacion_complementaria.py`, parte 2 | 0 diferencias en 43 campos | Aprobado | §7.3 |
+| Filas por unión | Monitoreo de ADF (*Rows calculated* por transformación) | 2.930 filas después de cada una de las 7 uniones; `aggFloor` reduce 4.182 filas a 2.930 | Aprobado | §4; Figuras 12 y 23 |
 | Última ejecución del pipeline | Monitoreo de ADF | `pl_ames_etl` en *Succeeded* el 28/11/2026, 4 min 11 s; `sinkSalida` escribió 2.930 filas | Aprobado | Figuras 22 y 23 |
 | Formato del archivo | Inspección de `out/salida.csv` | Separador `,`; UTF-8 sin BOM (solo caracteres ASCII); fin de línea CRLF; sin comillas | Informativo | [`out/out.md`](out/out.md) |
 
 Resumen del notebook por criterio de la rúbrica: dimensiones 4/4, ausencia de nulos 3/3, nombres de columnas 3/3, transformaciones obligatorias 5/5, transformaciones opcionales 4/4, variables de calidad 1/1 y extracción de MongoDB 8/8. Ninguna prueba quedó como `NO EVALUADO`.
 
-### 7.3 Conteos de la verificación complementaria
-
-Salida de `python notebooks/verificacion_complementaria.py` (28/11/2026):
-
-```text
-unión    derecha       filas der.  antes  después con registro sin registro
-jDb      amesdbtemp          2930   2930     2930         2930            0
-jSale    saleproperty        2930   2930     2930         2930            0
-jFloor   aggFloor            2930   2930     2930         2930            0
-jGarage  garage              2773   2930     2930         2773          157
-jBsmt    bsmt                2851   2930     2930         2851           79
-jPool    pool                  13   2930     2930           13         2917
-jMisc    misc                 106   2930     2930          106         2824
-
-Contrafactual: unir floordetail sin agregar daría 4182 filas en lugar de 2930.
-
-2. Campos de copia directa comparados por PID: 43; con diferencias: ninguno
-```
-
-Estos conteos coinciden con los que ADF calculó en cada transformación (tabla de §4), pero se obtienen sin acceso a Azure. El script usa `validate="one_to_one"` en cada unión, así que falla si alguna fuente derecha tuviera un `PID` repetido.
+### 7.3 Origen de los marcadores `NA`
 
 Origen de las 13.315 celdas `NA` de la salida: 6.779 son de MongoDB (§5.6). Las otras 6.536 vienen de las fuentes: `alley` (2.732), `fence` (2.358) y `fireplace_qu` (1.422) ya traen `NA` como texto, y `mas_vnr_type` (23) y `electrical` (1) son `NULL` de Neon convertidos.
 
@@ -766,7 +743,7 @@ Tres particularidades de las fuentes se conservaron a propósito y no son errore
 | pgAdmin | Consultas de perfilado sobre Neon: conteos, cardinalidad, nulos e integridad referencial | §3.2, Figuras 1–7 |
 | MongoDB Atlas (base `test`) | Fuente documental: colecciones `garage`, `bsmt`, `pool` y `misc`, leídas con la actividad Copy | §3.3; [3], [9] |
 | GitHub | Control de versiones; integración Git de ADF (rama `main`, carpeta `pipelines/`); origen HTTP del CSV para `pl_ingesta_csv_raw` | §6 |
-| Python, pandas y Jupyter | Perfilado del CSV y de los JSON, notebook de validación y verificación complementaria | §3.1, §3.3, §7 |
+| Python, pandas y Jupyter | Perfilado del CSV y de los JSON, notebook de validación | §3.1, §3.3, §7 |
 | Markdown y Mermaid | Reporte, README, descripción de la salida y diagrama del flujo de integración, que GitHub muestra renderizados | §4, este reporte |
 
 ---
@@ -775,7 +752,7 @@ Tres particularidades de las fuentes se conservaron a propósito y no son errore
 
 ### 9.1 Resultado
 
-La ejecución `4464789c-231e-401c-97c3-ead92123d28e` de `pl_ames_etl` (28/11/2026, 10:49, *Succeeded*) produjo `out/salida.csv`: 2.930 filas × 81 columnas en `snake_case`, una por propiedad. Pasó las 28 pruebas del notebook y la verificación complementaria, con 0 diferencias frente a las fuentes en los 81 campos (§7).
+La ejecución `4464789c-231e-401c-97c3-ead92123d28e` de `pl_ames_etl` (28/11/2026, 10:49, *Succeeded*) produjo `out/salida.csv`: 2.930 filas × 81 columnas en `snake_case`, una por propiedad. Pasó las 28 pruebas del notebook, con 0 diferencias frente a las fuentes en los 38 campos que este compara por `PID` (§7).
 
 ### 9.2 Versión de las fuentes y parámetros
 
@@ -802,14 +779,13 @@ La ejecución `4464789c-231e-401c-97c3-ead92123d28e` de `pl_ames_etl` (28/11/202
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install pandas jupyter
 jupyter nbconvert --to notebook --execute --inplace notebooks/validar_salida_ames.ipynb
-python notebooks/verificacion_complementaria.py
 ```
 
 | Artefacto | Ubicación |
 |---|---|
 | JSON de linked services, datasets, pipelines y Data Flow | [`pipelines/`](pipelines/) ([índice](pipelines/pipelines.md)) |
 | Salida final y su descripción | [`out/salida.csv`](out/salida.csv), [`out/out.md`](out/out.md) |
-| Notebook ejecutado y verificación complementaria | [`notebooks/`](notebooks/) |
+| Notebook de validación ejecutado | [`notebooks/`](notebooks/) |
 | Evidencias de ADF y de Neon | [`ss_adf/`](ss_adf/README.md), [`ss_sql/`](ss_sql/) |
 
 La salida guardada del notebook muestra la raíz del repositorio como `.` en lugar de la ruta de la máquina donde se ejecutó.
@@ -819,7 +795,7 @@ La salida guardada del notebook muestra la raíz del repositorio como `.` en lug
 - **Mapeo de MongoDB atado al tipo.** La copia lee los numéricos con `['$numberLong']`. Si un documento guardara un número como `Int32` o `Double` (`$numberInt` o `$numberDouble`), la ruta no lo encontraría, la celda quedaría vacía y `drvNulosMongo` la convertiría en `0` sin ningún error. Hoy no ocurre, porque todos los numéricos son `$numberLong` (§3.3). El notebook lo detectaría al comparar con los JSON; el pipeline por sí solo, no.
 - **Campos fijos.** Un campo nuevo en una colección no llega a la salida si no se edita el parámetro `colecciones`.
 - **Dependencia de la rama `main`.** El CSV se lee de la rama `main` del repositorio público: un cambio en ese archivo altera la siguiente ejecución, y si el repositorio se volviera privado, `ls_http_github` (anónimo) dejaría de funcionar.
-- **Validación contra copias locales.** El notebook y el script comparan con los dumps y JSON de `sources/`, no con Neon y Atlas en línea. Si los datos en línea cambiaran, no lo detectarían.
+- **Validación contra copias locales.** El notebook compara con los dumps y JSON de `sources/`, no con Neon y Atlas en línea. Si los datos en línea cambiaran, no lo detectarían.
 - **Escritura en una sola partición.** Basta para 2.930 filas (11 s en el sink), pero serializa la escritura con volúmenes mayores.
 - **Operación manual.** La ejecución se lanza con *Trigger now*; no hay disparador programado ni alertas.
 - **Credenciales.** Están cifradas dentro de los linked services de ADF, no en Azure Key Vault.
@@ -829,6 +805,7 @@ La salida guardada del notebook muestra la raíz del repositorio como `.` en lug
 
 - No hay capturas de MongoDB Atlas (clúster y colecciones) en el repositorio. El conteo de documentos en Atlas se respalda con la copia de ADF (Figura 19).
 - La comparación de valores contra Neon y Atlas en línea no se automatizó, porque requeriría credenciales en el entorno de validación. Se usaron las copias locales de `sources/`.
+- Los 43 campos de copia directa o regla simple no se comparan por `PID` contra las fuentes: el notebook revisa en ellos esquema, faltantes y espacios, y su implementación se respalda con las expresiones del Data Flow.
 
 ### 9.6 Revisión de secretos
 
@@ -861,7 +838,7 @@ Se revisaron los archivos versionados y todo el historial de Git en busca de con
 - En un Data Flow, la posición de una regla importa tanto como la regla: el mismo `iifNull` aplicado antes de las uniones no habría cubierto las propiedades sin documento.
 - "Faltante" no es una sola cosa. Documento ausente, campo ausente, `NA` escrito en la fuente y cero válido son casos distintos que hay que contar por separado (§3.3, §5.6).
 
-**Aprendizajes de coordinación.** Dividir el trabajo por fuente y por sección del reporte permitió avanzar en paralelo. La integración Git de ADF deja los cambios del pipeline en commits propios dentro de `pipelines/`, separados de los del reporte y las evidencias, y el historial quedó lineal, sin commits de merge. El costo de esa división apareció al consolidar: las cifras de una sección dependían de otra (por ejemplo, la cobertura de MongoDB de §3.3 y los conteos de §4). Antes de cerrar el reporte hubo que verificar que todas vinieran de la misma ejecución (`4464789c-…`) y de las mismas fuentes.
+**Aprendizajes de coordinación.** Dividir el trabajo por fuente y por sección del reporte permitió avanzar en paralelo. La integración Git de ADF deja los cambios del pipeline en commits propios dentro de `pipelines/`, separados de los del reporte y las evidencias. El costo de esa división apareció al consolidar: las cifras de una sección dependían de otra (por ejemplo, la cobertura de MongoDB de §3.3 y los conteos de §4). Antes de cerrar el reporte hubo que verificar que todas vinieran de la misma ejecución (`4464789c-…`) y de las mismas fuentes.
 
 ---
 
@@ -887,8 +864,6 @@ Se revisaron los archivos versionados y todo el historial de Git en busca de con
 
 [9] MongoDB, "MongoDB Extended JSON (v2)," MongoDB Docs. [En línea]. Disponible: https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/. Consultado: 28-nov-2026.
 
-Documentación oficial de Microsoft Azure Data Factory. Mapeo de flujos de datos, transformación de búsqueda, receptor de caché y conectores para PostgreSQL y MongoDB Atlas. Microsoft aprende. • Repositorio oficial del proyecto (Equipo Ingeniería de Datos I): https://github.com/davidgom1122/IngDatos1 (fuentes en fuentes/, definiciones JSON de ADF en pipelines/, archivo final en out/salida.csv y pruebas en notebooks/validar_salida_ames.ipynb).
-
 ### Anexos
 
 | Anexo | Contenido | Ubicación |
@@ -898,4 +873,3 @@ Documentación oficial de Microsoft Azure Data Factory. Mapeo de flujos de datos
 | C | Exportación JSON del pipeline (linked services, datasets, pipelines y Data Flow) | [`pipelines/`](pipelines/) |
 | D | Diccionario de los 81 campos de la salida | [`out/out.md`](out/out.md) |
 | E | Notebook de validación ejecutado, con sus salidas | [`notebooks/validar_salida_ames.ipynb`](notebooks/validar_salida_ames.ipynb) |
-| F | Verificación complementaria: filas por unión y campos de copia directa | [`notebooks/verificacion_complementaria.py`](notebooks/verificacion_complementaria.py) |

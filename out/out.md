@@ -17,7 +17,7 @@
 
 ## Validación
 
-El notebook [`../notebooks/validar_salida_ames.ipynb`](../notebooks/validar_salida_ames.ipynb) aprobó las 28 pruebas sobre este archivo, y [`../notebooks/verificacion_complementaria.py`](../notebooks/verificacion_complementaria.py) confirmó 0 diferencias en los 43 campos de copia directa. Entre ambos, los 81 campos se comparan por `PID` con las fuentes. El detalle está en la sección 7 del [reporte](../report.md#7-validación-de-salidacsv).
+El notebook [`../notebooks/validar_salida_ames.ipynb`](../notebooks/validar_salida_ames.ipynb) aprobó las 28 pruebas sobre este archivo: esquema, `PID`, faltantes y espacios en los 81 campos, y comparación por `PID` con las fuentes de las transformaciones, las calidades y los 22 campos de MongoDB. El detalle está en la sección 7 del [reporte](../report.md#7-validación-de-salidacsv).
 
 ## Diccionario de campos
 

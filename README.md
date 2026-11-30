@@ -6,15 +6,15 @@ Proyecto de la Unidad 4 del curso Ingeniería de Datos I, creado a partir del [r
 
 ## Información del equipo
 
-- **Nombre del equipo:** `[Completar]`
+- **Nombre del equipo:** `AWS`
 - **Estado del proyecto:** Finalizado
 
 | Integrante | Usuario de GitHub |
 |---|---|
-| Jose Moncayo | `@[usuario]` |
-| Jorge Baena | `@[usuario]` |
-| Alex Salazar | `@[usuario]` |
-| Angel Nodarse | `@[usuario]` |
+| Jose Moncayo | `JoseMoncayo01` |
+| Jorge Baena | `jorgebaena01` |
+| Alex Salazar | `alsalazarp03-rgb` |
+| Angel Nodarse | `fabiannoda` |
 | David Gomez | `davidgom1122` |
 
 ## Resultado
@@ -27,7 +27,7 @@ Proyecto de la Unidad 4 del curso Ingeniería de Datos I, creado a partir del [r
 | Encabezados | `snake_case`, en el orden del enunciado; `PID`, `MS` y `QC` en mayúsculas |
 | Faltantes | Solo `NA` en cualitativos y `0` en numéricos |
 | Notebook de validación | 28 pruebas aprobadas, 0 errores |
-| Comparación con las fuentes | 0 diferencias por `PID` en los 81 campos |
+| Comparación con las fuentes | 0 diferencias por `PID` en los campos transformados, de calidad y de MongoDB |
 
 ## Fuentes y tecnologías
 
@@ -46,7 +46,7 @@ Proyecto de la Unidad 4 del curso Ingeniería de Datos I, creado a partir del [r
 | `sources/` | Fuentes originales: CSV, scripts SQL de Neon y exportaciones JSON de MongoDB |
 | `pipelines/` | Exportación JSON de ADF (linked services, datasets, pipelines y Data Flow) y su [índice](pipelines/pipelines.md) |
 | `out/` | `salida.csv` y su [descripción](out/out.md) con el diccionario de los 81 campos |
-| `notebooks/` | Notebook de validación ejecutado y `verificacion_complementaria.py` |
+| `notebooks/` | Notebook de validación ejecutado y su guía de uso |
 | `ss_adf/`, `ss_sql/` | Capturas de evidencia de ADF y de las consultas en Neon |
 | `docs/` | Guías del curso para el reporte y la presentación |
 | `report.md` | Reporte del proyecto |
@@ -56,7 +56,7 @@ Proyecto de la Unidad 4 del curso Ingeniería de Datos I, creado a partir del [r
 - [Reporte del proyecto](report.md)
 - [Documentación del pipeline](pipelines/pipelines.md)
 - Archivo final [`out/salida.csv`](out/salida.csv) y su [descripción](out/out.md)
-- [Notebook de validación](notebooks/validar_salida_ames.ipynb) y [verificación complementaria](notebooks/verificacion_complementaria.py)
+- [Notebook de validación](notebooks/validar_salida_ames.ipynb)
 - Evidencias: [capturas de ADF](ss_adf/README.md) y [consultas en Neon](ss_sql/)
 
 ## Cómo reproducir
@@ -68,7 +68,6 @@ Proyecto de la Unidad 4 del curso Ingeniería de Datos I, creado a partir del [r
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install pandas jupyter
 jupyter nbconvert --to notebook --execute --inplace notebooks/validar_salida_ames.ipynb
-python notebooks/verificacion_complementaria.py
 ```
 
 ## Guías disponibles
